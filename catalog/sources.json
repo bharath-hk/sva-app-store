@@ -1,0 +1,68 @@
+{
+  "storeName": "sva",
+  "storeRepo": "bharath-hk/sva-app-store",
+  "pagesUrl": "https://bharath-hk.github.io/sva-app-store/",
+  "keepBuilds": 3,
+  "apps": [
+    {
+      "id": "aiworldwire-reader",
+      "name": "AI Worldwire",
+      "summary": "Daily AI news from AI Worldwire.",
+      "packageName": "org.aiworldwire.reader",
+      "source": {
+        "type": "github-release",
+        "repo": "bharath-hk/aiworldwire-site",
+        "tag": "reader-app-latest",
+        "asset": "^aiworldwire-reader-.*\\.apk$"
+      }
+    },
+    {
+      "id": "svadhyaya",
+      "name": "Svādhyāya",
+      "summary": "Read, search and chant stotras, offline.",
+      "packageName": "org.svadhyaya",
+      "changelog": "first-line",
+      "source": {
+        "type": "github-release",
+        "repo": "bharath-hk/svadhyaya-android",
+        "tag": "test-latest",
+        "asset": "^svadhyaya-test-\\d+\\.apk$"
+      }
+    },
+    {
+      "id": "noter",
+      "name": "Noter",
+      "summary": "Notes and to-do lists in one place.",
+      "packageName": "app.getnoter.android",
+      "source": {
+        "type": "repo-file",
+        "repo": "bharath-hk/noter",
+        "path": "dist/web/apk/noter.apk"
+      }
+    },
+    {
+      "id": "kshana",
+      "name": "Kshana mHealth",
+      "summary": "Log home vitals (BP, SpO2, pulse, blood sugar) from device photos.",
+      "packageName": "com.bharathhk.vitalslogbook",
+      "source": {
+        "type": "github-release",
+        "repo": "bharath-hk/vitals-logbook",
+        "tag": "latest",
+        "asset": "^vitals-logbook-v.*\\.apk$"
+      }
+    },
+    {
+      "id": "sva",
+      "name": "sva",
+      "summary": "This store. It keeps itself up to date.",
+      "packageName": "com.bharathhk.sva",
+      "source": {
+        "type": "github-release",
+        "repo": "bharath-hk/sva-app-store",
+        "tag": "store-latest",
+        "asset": "^sva\\.apk$"
+      }
+    }
+  ]
+}

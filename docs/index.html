@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>sva</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --text: #1b1d24; --muted: #5d6270;
+    --accent: #1e5eff; --accent-text: #fff; --line: #e3e6ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111318; --card: #1b1e25; --text: #eceef3; --muted: #a2a8b6; --line: #2c303a; --accent: #6f97ff; --accent-text: #0b1020; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 32px 0 12px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .download { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .btn { display: inline-block; background: var(--accent); color: var(--accent-text); text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 999px; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 8px; }
+  .qr { width: 132px; height: 132px; background: #fff; border-radius: 12px; padding: 6px; }
+  .qr-note { font-size: 13px; color: var(--muted); max-width: 200px; }
+  ol { padding-left: 20px; margin: 0; }
+  ol li { margin-bottom: 8px; }
+  ul.apps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ul.apps li { display: flex; gap: 12px; align-items: center; }
+  .icon { width: 44px; height: 44px; border-radius: 12px; flex: none; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; font-weight: 700; overflow: hidden; }
+  .icon img { width: 100%; height: 100%; object-fit: cover; }
+  .name { font-weight: 600; }
+  .sub { color: var(--muted); font-size: 14px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">sva</h1>
+  <p class="lead">Test builds of my Android apps, in one place. Install this store once and it keeps every app up to date.</p>
+
+  <div class="card download">
+    <div>
+      <a class="btn" id="download" href="https://github.com/bharath-hk/sva-app-store/releases/download/store-latest/sva.apk">Download the store</a>
+      <div class="meta" id="store-meta">Android 8 or newer</div>
+    </div>
+    <img class="qr" src="qr.svg" alt="QR code for this page">
+    <div class="qr-note">On a computer? Scan this with your phone to open this page there.</div>
+  </div>
+
+  <h2>Setting it up (2 minutes, once)</h2>
+  <div class="card">
+    <ol>
+      <li>Tap <b>Download the store</b> on your phone and open the file.</li>
+      <li>If Android warns about unknown apps, choose <b>Settings</b>, allow your browser to install apps, then go back and tap <b>Install</b>.</li>
+      <li>Open <b>sva</b>, tap <b>Allow</b> on the setup card, and allow notifications.</li>
+      <li>Tap <b>Install</b> next to each app you want. From then on, updates come on their own (Android 12 and newer); on older phones you'll get a notification to tap.</li>
+    </ol>
+    <p class="meta">Already have one of these apps from a download link? Uninstall it, then install it from the store once, so the store can update it for you.</p>
+  </div>
+
+  <h2>Apps</h2>
+  <div class="card">
+    <ul class="apps" id="apps"><li class="sub">Loading…</li></ul>
+  </div>
+
+  <footer id="footer">Private test builds. Please don't share this link outside the testing group.</footer>
+</main>
+<script>
+(async () => {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  try {
+    const res = await fetch("catalog.json?t=" + Date.now(), { cache: "no-store" });
+    const catalog = await res.json();
+    if (catalog.storeName) {
+      document.title = catalog.storeName;
+      document.getElementById("title").textContent = catalog.storeName;
+    }
+    const store = catalog.apps.find(a => a.id === "sva");
+    if (store) {
+      document.getElementById("download").href = store.apkUrl;
+      const mb = (store.sizeBytes / 1048576).toFixed(1);
+      document.getElementById("store-meta").textContent = `Version ${store.versionName} · ${mb} MB · Android 8 or newer`;
+    }
+    const list = catalog.apps.filter(a => a.id !== "sva");
+    document.getElementById("apps").innerHTML = list.map(a => `
+      <li>
+        <div class="icon">${a.iconUrl ? `<img src="${esc(a.iconUrl)}" alt="">` : esc(a.name.slice(0, 1).toUpperCase())}</div>
+        <div><div class="name">${esc(a.name)} <span class="sub">${esc(a.versionName)}</span></div>
+        <div class="sub">${esc(a.summary)}</div></div>
+      </li>`).join("") || '<li class="sub">No apps yet.</li>';
+    if (catalog.generatedAt) {
+      document.getElementById("footer").textContent +=
+        " Last updated " + new Date(catalog.generatedAt).toLocaleString() + ".";
+    }
+  } catch (e) {
+    document.getElementById("apps").innerHTML = '<li class="sub">Couldn\'t load the app list. The download button still works.</li>';
+  }
+})();
+</script>
+</body>
+</html>

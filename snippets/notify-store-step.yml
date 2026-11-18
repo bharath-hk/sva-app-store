@@ -1,0 +1,17 @@
+# Optional: add this as the LAST step of each app's build workflow, so the store picks up
+# a new build within a minute instead of waiting for its 30-minute check.
+#
+#   AI Worldwire reader  -> aiworldwire-site/.github/workflows/reader-app.yml (main builds only)
+#   Svādhyāya            -> svadhyaya-android/.github/workflows/build.yml
+#   Noter                -> noter/.github/workflows/android.yml
+#   Kshana mHealth       -> vitals-logbook/.github/workflows/release-app.yml
+#
+# Needs a repo secret STORE_DISPATCH_TOKEN in each app repo: a fine-grained token with
+# "Contents: Read and write" on bharath-hk/sva-app-store only.
+
+      - name: Tell the sva store about the new build
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.STORE_DISPATCH_TOKEN }}
+        run: gh api repos/bharath-hk/sva-app-store/dispatches -f event_type=app-released

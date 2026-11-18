@@ -1,0 +1,76 @@
+name: Build catalog
+
+# Collects the newest APK of every app in catalog/sources.json, copies new builds into
+# this repo's releases, writes docs/catalog.json and publishes docs/ to GitHub Pages.
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [app-released] # sent by the app repos right after they publish a build
+  workflow_run:
+    workflows: ["Store app release"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["catalog/**", "docs/index.html", ".github/workflows/catalog.yml"]
+  schedule:
+    - cron: "*/30 * * * *" # safety net in case a notification is missed
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: catalog/requirements.txt
+
+      - run: pip install -r catalog/requirements.txt
+
+      - name: Build catalog
+        env:
+          SOURCE_TOKEN: ${{ secrets.SOURCE_READ_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python catalog/build_catalog.py
+
+      - name: Commit catalog
+        id: commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Update catalog"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Publish when something changed, and on every non-scheduled run (keeps Pages in sync).
+      - name: Upload Pages content
+        if: always() && (steps.commit.outputs.changed == 'true' || github.event_name != 'schedule')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy Pages
+        id: deploy
+        if: always() && (steps.commit.outputs.changed == 'true' || github.event_name != 'schedule')
+        uses: actions/deploy-pages@v4
