@@ -24,7 +24,7 @@
       "changelog": "first-line",
       "source": {
         "type": "github-release",
-        "repo": "bharath-hk/svadhyaya-android",
+        "repo": "bharath-hk/svadhyaya",
         "tag": "test-latest",
         "asset": "^svadhyaya-test-\\d+\\.apk$"
       }
