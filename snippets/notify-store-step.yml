@@ -2,7 +2,7 @@
 # a new build within a minute instead of waiting for its 30-minute check.
 #
 #   AI Worldwire reader  -> aiworldwire-site/.github/workflows/reader-app.yml (main builds only)
-#   Svādhyāya            -> svadhyaya-android/.github/workflows/build.yml
+#   Svādhyāya            -> svadhyaya/.github/workflows/build.yml
 #   Noter                -> noter/.github/workflows/android.yml
 #   Kshana mHealth       -> vitals-logbook/.github/workflows/release-app.yml
 #

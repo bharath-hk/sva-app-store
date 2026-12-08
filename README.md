@@ -35,7 +35,7 @@ v* releases        ─┘        · copies APK into a release here     ───
    `STORE_KEYSTORE_BASE64` (contents of the .b64 file), `STORE_KEYSTORE_PASSWORD`, `STORE_KEY_ALIAS` (`sva`) and `STORE_KEY_PASSWORD`.
 
 3. **Let the catalog read your private app repos.** On GitHub, open **Settings → Developer settings → Fine-grained tokens → Generate new token**:
-   - Repository access: *Only select repositories* → `aiworldwire-site`, `svadhyaya-android`, `noter`, `vitals-logbook`
+   - Repository access: *Only select repositories* → `aiworldwire-site`, `svadhyaya`, `noter`, `vitals-logbook`
    - Permissions: **Contents: Read-only** (Metadata: Read-only is added automatically)
    - Set an expiry you're comfortable with, and put a reminder in your calendar to renew it.
 
